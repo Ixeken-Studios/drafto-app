@@ -1,6 +1,8 @@
 package com.ixeken.drafto.data.backup
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.ixeken.drafto.core.R
 import com.ixeken.drafto.data.local.datastore.SettingsDataStore
 import com.ixeken.drafto.data.local.datastore.UserPreferences
 import com.ixeken.drafto.domain.model.Bookmark
@@ -138,6 +140,11 @@ class MasterBackupManager(
     }
 ) {
 
+    private fun str(@StringRes resId: Int, fallback: String, vararg args: Any): String {
+        val ctx = context ?: return if (args.isEmpty()) fallback else fallback.format(*args)
+        return if (args.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *args)
+    }
+
     /**
      * Genera y exporta un paquete ZIP maestro completo hacia el [OutputStream] provisto.
      *
@@ -160,7 +167,7 @@ class MasterBackupManager(
         onProgress: ((Float, String) -> Unit)? = null
     ): Result<MasterBackupStats> = withContext(ioDispatcher) {
         try {
-            onProgress?.invoke(0.05f, "Recolectando datos para respaldo maestro…")
+            onProgress?.invoke(0.05f, str(R.string.backup_master_collecting, "Collecting data for master backup…"))
 
             // 1. Recolección sincronizada de entidades de dominio
             val notes = noteRepository.getAllNotesSync()
@@ -186,7 +193,7 @@ class MasterBackupManager(
                 stats = stats
             )
 
-            onProgress?.invoke(0.15f, "Iniciando empaquetado comprimido…")
+            onProgress?.invoke(0.15f, str(R.string.backup_master_packaging, "Starting compressed packaging…"))
             val buffer = ByteArray(8192)
 
             ZipOutputStream(BufferedOutputStream(outputStream)).use { zipOut ->
@@ -197,7 +204,7 @@ class MasterBackupManager(
                 zipOut.closeEntry()
 
                 // 3. Escribir notebook/notes/*.md y notebook/todos.md
-                onProgress?.invoke(0.25f, "Exportando libreta y tareas…")
+                onProgress?.invoke(0.25f, str(R.string.backup_master_exporting_notebook, "Exporting notebook and tasks…"))
                 val usedNoteNames = mutableSetOf<String>()
                 for ((index, note) in notes.withIndex()) {
                     val baseFileName = MarkdownNoteParser.sanitizeFileName(note.title)
@@ -217,7 +224,15 @@ class MasterBackupManager(
 
                     if (notes.isNotEmpty()) {
                         val frac = 0.25f + (0.25f * (index + 1) / notes.size)
-                        onProgress?.invoke(frac, "Exportando notas (${index + 1}/${notes.size})…")
+                        onProgress?.invoke(
+                            frac,
+                            str(
+                                R.string.backup_master_exporting_notes_progress,
+                                "Exporting notes (%d/%d)…",
+                                index + 1,
+                                notes.size
+                            )
+                        )
                     }
                 }
 
@@ -229,7 +244,7 @@ class MasterBackupManager(
                 }
 
                 // 4. Escribir bookmarks/bookmarks.json y bookmarks/bookmarks.html
-                onProgress?.invoke(0.60f, "Exportando biblioteca de marcadores…")
+                onProgress?.invoke(0.60f, str(R.string.backup_master_exporting_bookmarks, "Exporting bookmark library…"))
                 val bookmarkRelations = relations.map {
                     BookmarkCollectionRelationPayload(bookmarkId = it.first, collectionId = it.second)
                 }
@@ -251,7 +266,7 @@ class MasterBackupManager(
                 zipOut.closeEntry()
 
                 // 5. Escribir settings/settings.json
-                onProgress?.invoke(0.85f, "Exportando ajustes de usuario…")
+                onProgress?.invoke(0.85f, str(R.string.backup_master_exporting_settings, "Exporting user settings…"))
                 zipOut.putNextEntry(ZipEntry("settings/settings.json"))
                 zipOut.write(json.encodeToString(settingsPayload).toByteArray(StandardCharsets.UTF_8))
                 zipOut.closeEntry()
@@ -260,7 +275,7 @@ class MasterBackupManager(
                 zipOut.flush()
             }
 
-            onProgress?.invoke(1.0f, "Respaldo maestro completado con éxito")
+            onProgress?.invoke(1.0f, str(R.string.backup_master_export_done, "Master backup completed successfully"))
             Result.success(stats)
         } catch (e: CancellationException) {
             throw e
@@ -333,15 +348,15 @@ class MasterBackupManager(
         onProgress: ((Float, String) -> Unit)? = null
     ): Result<MasterBackupStats> = withContext(ioDispatcher) {
         try {
-            onProgress?.invoke(0.05f, "Validando paquete de respaldo…")
+            onProgress?.invoke(0.05f, str(R.string.backup_master_validating, "Validating backup package…"))
 
             // 1. Si es reemplazo total, ejecutar primero el borrado integral de fábrica
             if (mode == MasterRestoreMode.CLEAN_RESTORE) {
-                onProgress?.invoke(0.10f, "Ejecutando limpieza total previa…")
+                onProgress?.invoke(0.10f, str(R.string.backup_master_wiping, "Running full pre-restore wipe…"))
                 onWipeData()
             }
 
-            onProgress?.invoke(0.20f, "Leyendo archivo comprimido…")
+            onProgress?.invoke(0.20f, str(R.string.backup_master_reading, "Reading compressed archive…"))
             val buffer = ByteArray(8192)
 
             val parsedNotes = mutableListOf<Note>()
@@ -404,7 +419,7 @@ class MasterBackupManager(
             }
 
             // 2. Restaurar Colecciones y Marcadores (se procesan primero para resolver IDs de colecciones en notas y tareas)
-            onProgress?.invoke(0.50f, "Restaurando biblioteca de colecciones y marcadores…")
+            onProgress?.invoke(0.50f, str(R.string.backup_master_restoring_bookmarks, "Restoring collections and bookmarks library…"))
             var restoredBookmarksCount = 0
             var restoredCollectionsCount = 0
             val collectionIdRemap = mutableMapOf<String, String>()
@@ -493,7 +508,7 @@ class MasterBackupManager(
             }
 
             // 3. Restaurar Notas con mapeo a colecciones
-            onProgress?.invoke(0.70f, "Restaurando notas de la libreta…")
+            onProgress?.invoke(0.70f, str(R.string.backup_master_restoring_notes, "Restoring notebook notes…"))
             var restoredNotesCount = 0
             val existingNotes = if (mode == MasterRestoreMode.MERGE) noteRepository.getAllNotesSync() else emptyList()
             val existingNoteKeys = existingNotes.map { it.title.trim() to it.content.trim() }.toMutableSet()
@@ -510,7 +525,7 @@ class MasterBackupManager(
             }
 
             // 4. Restaurar Tareas To-do con subtareas y mapeo a colecciones
-            onProgress?.invoke(0.85f, "Restaurando listas de tareas y subtareas…")
+            onProgress?.invoke(0.85f, str(R.string.backup_master_restoring_todos, "Restoring to-do lists and subtasks…"))
             var restoredTodosCount = 0
             if (rawTodosContent != null) {
                 val parsedTodos = MarkdownTodoParser.parseFromMarkdown(rawTodosContent)
@@ -531,7 +546,7 @@ class MasterBackupManager(
 
             // 5. Restaurar Ajustes únicamente en modo CLEAN_RESTORE
             if (rawSettingsJson != null && mode == MasterRestoreMode.CLEAN_RESTORE) {
-                onProgress?.invoke(0.95f, "Restaurando ajustes y preferencias…")
+                onProgress?.invoke(0.95f, str(R.string.backup_master_restoring_settings, "Restoring settings and preferences…"))
                 val settingsPayload = json.decodeFromString<SettingsBackupPayload>(rawSettingsJson)
                 restoreSettings(settingsPayload)
             }
@@ -543,7 +558,7 @@ class MasterBackupManager(
                 collectionsCount = restoredCollectionsCount
             )
 
-            onProgress?.invoke(1.0f, "Restauración completada con éxito")
+            onProgress?.invoke(1.0f, str(R.string.backup_master_restore_done, "Restore completed successfully"))
             Result.success(finalStats)
         } catch (e: CancellationException) {
             throw e

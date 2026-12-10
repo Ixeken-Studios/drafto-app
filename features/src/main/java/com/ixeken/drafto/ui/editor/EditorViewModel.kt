@@ -7,6 +7,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ixeken.drafto.core.R
 import com.ixeken.drafto.data.backup.NotebookBackupManager
 import com.ixeken.drafto.domain.model.Note
 import com.ixeken.drafto.domain.repository.CollectionRepository
@@ -167,7 +168,10 @@ class EditorViewModel @Inject constructor(
     /**
      * Auto-guarda la nota si se detectan cambios con respecto al estado inicial o si es una nota nueva con contenido.
      */
-    fun saveIfNeeded(defaultTitle: String = "Untitled note", onSaved: () -> Unit = {}) {
+    fun saveIfNeeded(
+        defaultTitle: String = context.getString(R.string.untitled_note),
+        onSaved: () -> Unit = {}
+    ) {
         val state = _uiState.value
         val currentTitle = state.title.text.trim()
         val currentContent = state.content.text.trim()

@@ -333,27 +333,38 @@ private fun NoteTargetContent(
     onSaveNote: (title: String, content: String, collectionId: String?) -> Unit,
     onCancel: () -> Unit
 ) {
-    val initialTitle = remember(payload) {
+    val defaultLinkTitle = stringResource(R.string.share_target_default_link_title)
+    val defaultNoteTitle = stringResource(R.string.share_target_default_note_title)
+    val defaultMediaTitle = stringResource(R.string.share_target_default_media_title)
+    val defaultMultipleMediaTitle = stringResource(R.string.share_target_default_multiple_media_title)
+
+    val initialTitle = remember(
+        payload,
+        defaultLinkTitle,
+        defaultNoteTitle,
+        defaultMediaTitle,
+        defaultMultipleMediaTitle
+    ) {
         when (payload) {
             is SharedPayload.Text -> {
                 if (payload.isUrl) {
                     try {
                         val host = URI(payload.text).host?.removePrefix("www.")
-                        if (!host.isNullOrBlank()) host else "Enlace compartido"
+                        if (!host.isNullOrBlank()) host else defaultLinkTitle
                     } catch (_: Exception) {
-                        "Enlace compartido"
+                        defaultLinkTitle
                     }
                 } else {
                     val firstLine = payload.text.lineSequence().firstOrNull()?.trim()
                     if (!firstLine.isNullOrBlank()) {
                         firstLine.take(40)
                     } else {
-                        "Nota compartida"
+                        defaultNoteTitle
                     }
                 }
             }
-            is SharedPayload.Media -> "Adjunto compartido"
-            is SharedPayload.MultipleMedia -> "Archivos compartidos"
+            is SharedPayload.Media -> defaultMediaTitle
+            is SharedPayload.MultipleMedia -> defaultMultipleMediaTitle
         }
     }
 
@@ -469,7 +480,7 @@ private fun NoteTargetContent(
                 if (content.isEmpty()) {
                     Text(
                         text = if (payload is SharedPayload.Text && payload.isUrl) {
-                            "Añade reflexiones o notas sobre el enlace..."
+                            stringResource(R.string.share_target_link_notes_placeholder)
                         } else {
                             stringResource(R.string.note_content_placeholder)
                         },
@@ -547,7 +558,7 @@ private fun NoteTargetContent(
                             if (content.isNotBlank()) "$mediaBlock\n${content.trim()}" else mediaBlock
                         }
                     }
-                    onSaveNote(title.trim().ifBlank { "Nota compartida" }, finalContent, selectedCollectionId)
+                    onSaveNote(title.trim().ifBlank { defaultNoteTitle }, finalContent, selectedCollectionId)
                 },
                 enabled = true,
                 containerColor = DraftoTheme.colors.emerald,

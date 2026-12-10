@@ -52,8 +52,14 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideBookmarkBackupManager(bookmarkRepository: BookmarkRepository): com.ixeken.drafto.data.backup.BookmarkBackupManager {
-        return com.ixeken.drafto.data.backup.BookmarkBackupManager(bookmarkRepository)
+    fun provideBookmarkBackupManager(
+        @ApplicationContext context: Context,
+        bookmarkRepository: BookmarkRepository
+    ): com.ixeken.drafto.data.backup.BookmarkBackupManager {
+        return com.ixeken.drafto.data.backup.BookmarkBackupManager(
+            bookmarkRepository = bookmarkRepository,
+            context = context
+        )
     }
 
     @Provides
@@ -65,10 +71,15 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideNotebookBackupManager(
+        @ApplicationContext context: Context,
         noteRepository: NoteRepository,
         todoRepository: TodoRepository
     ): com.ixeken.drafto.data.backup.NotebookBackupManager {
-        return com.ixeken.drafto.data.backup.NotebookBackupManager(noteRepository, todoRepository)
+        return com.ixeken.drafto.data.backup.NotebookBackupManager(
+            noteRepository = noteRepository,
+            todoRepository = todoRepository,
+            context = context
+        )
     }
 
     @Provides

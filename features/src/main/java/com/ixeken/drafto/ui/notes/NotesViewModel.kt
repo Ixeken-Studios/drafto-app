@@ -516,7 +516,7 @@ class NotesViewModel @Inject constructor(
     fun createNote(title: String, content: String, tags: List<String> = emptyList(), collectionId: String? = null) {
         val note = Note(
             id = UUID.randomUUID().toString(),
-            title = title.ifBlank { "Sin título" },
+            title = title.ifBlank { context.getString(R.string.untitled_note) },
             content = content,
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis(),

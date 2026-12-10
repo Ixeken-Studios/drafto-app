@@ -375,12 +375,16 @@ private fun MainTabsRow(
     selectedTab: Int,
     onTabSelected: (Int) -> Unit
 ) {
-    val tabs = remember {
+    val collectionsLabel = stringResource(R.string.collections_title)
+    val notebookLabel = stringResource(R.string.tab_notebook)
+    val bookmarksLabel = stringResource(R.string.tab_bookmarks)
+    val settingsLabel = stringResource(R.string.title_settings)
+    val tabs = remember(collectionsLabel, notebookLabel, bookmarksLabel, settingsLabel) {
         listOf(
-            LiquidDragTabItem(icon = Icons.Rounded.Folder, contentDescription = "Collections"),
-            LiquidDragTabItem(icon = Icons.Rounded.Book, contentDescription = "Notebook"),
-            LiquidDragTabItem(icon = Icons.Rounded.Bookmark, contentDescription = "Bookmarks"),
-            LiquidDragTabItem(icon = Icons.Rounded.Settings, contentDescription = "Settings")
+            LiquidDragTabItem(icon = Icons.Rounded.Folder, contentDescription = collectionsLabel),
+            LiquidDragTabItem(icon = Icons.Rounded.Book, contentDescription = notebookLabel),
+            LiquidDragTabItem(icon = Icons.Rounded.Bookmark, contentDescription = bookmarksLabel),
+            LiquidDragTabItem(icon = Icons.Rounded.Settings, contentDescription = settingsLabel)
         )
     }
 

@@ -205,22 +205,33 @@ fun CollectionDetailScreen(
         if (collection != null) parseCollectionColor(collection.colorHex, isDark = isDarkTheme) else Color.Gray
     }
 
-    val subTabOptions = remember(uiState.activeTabs, uiState.notes.size, uiState.todos.size, uiState.bookmarks.size) {
+    val notesTabLabel = stringResource(R.string.collection_tab_notes)
+    val todosTabLabel = stringResource(R.string.collection_tab_todos)
+    val bookmarksTabLabel = stringResource(R.string.collection_tab_bookmarks)
+    val subTabOptions = remember(
+        uiState.activeTabs,
+        uiState.notes.size,
+        uiState.todos.size,
+        uiState.bookmarks.size,
+        notesTabLabel,
+        todosTabLabel,
+        bookmarksTabLabel
+    ) {
         uiState.activeTabs.mapNotNull { tab ->
             when (tab) {
                 CollectionSubTab.NOTES -> DraftoCapsuleOption(
                     key = CollectionSubTab.NOTES,
-                    label = "Notas (${uiState.notes.size})",
+                    label = "$notesTabLabel (${uiState.notes.size})",
                     icon = Icons.Rounded.Book
                 )
                 CollectionSubTab.TODOS -> DraftoCapsuleOption(
                     key = CollectionSubTab.TODOS,
-                    label = "To-dos (${uiState.todos.size})",
+                    label = "$todosTabLabel (${uiState.todos.size})",
                     icon = Icons.Rounded.TaskAlt
                 )
                 CollectionSubTab.BOOKMARKS -> DraftoCapsuleOption(
                     key = CollectionSubTab.BOOKMARKS,
-                    label = "Marcadores (${uiState.bookmarks.size})",
+                    label = "$bookmarksTabLabel (${uiState.bookmarks.size})",
                     icon = Icons.Rounded.Bookmark
                 )
             }

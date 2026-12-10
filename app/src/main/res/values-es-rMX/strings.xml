@@ -460,6 +460,11 @@
     <string name="share_target_save_bookmark">Guardar marcador</string>
     <string name="share_target_toast_note_saved">Nota guardada</string>
     <string name="share_target_toast_bookmark_saved">Marcador guardado</string>
+    <string name="share_target_default_link_title">Enlace compartido</string>
+    <string name="share_target_default_note_title">Nota compartida</string>
+    <string name="share_target_default_media_title">Adjunto compartido</string>
+    <string name="share_target_default_multiple_media_title">Archivos compartidos</string>
+    <string name="share_target_link_notes_placeholder">Añade reflexiones o notas sobre el enlace…</string>
 
     <!-- ========================================================================================= -->
     <!-- SECTION 18: DOCUMENT ATTACHMENTS & SYSTEM VIEWERS -->
@@ -655,5 +660,44 @@
     <string name="walkthrough_action_skip">Saltar</string>
     <string name="walkthrough_action_next">Siguiente</string>
     <string name="walkthrough_action_back">Atrás</string>
+
+    <!-- ========================================================================================= -->
+    <!-- SECTION 26: BACKUP & RESTORE PROGRESS -->
+    <!-- ========================================================================================= -->
+    <string name="backup_bookmarks_preparing">Preparando marcadores…</string>
+    <string name="backup_bookmarks_generating">Generando datos de exportación…</string>
+    <string name="backup_bookmarks_writing">Escribiendo archivo…</string>
+    <string name="backup_bookmarks_export_done">¡Exportación completada!</string>
+    <string name="backup_bookmarks_reading">Leyendo archivo de marcadores…</string>
+    <string name="backup_bookmarks_parsing">Procesando marcadores y colecciones…</string>
+    <string name="backup_bookmarks_restoring_db">Restaurando base de datos…</string>
+    <string name="backup_bookmarks_processing_count">Procesando %1$d marcadores…</string>
+    <string name="backup_bookmarks_saving_db">Guardando en base de datos…</string>
+    <string name="backup_bookmarks_import_done">¡Importación completada!</string>
+    <string name="backup_notebook_preparing">Preparando notas y pendientes…</string>
+    <string name="backup_notebook_exporting_notes">Exportando notas…</string>
+    <string name="backup_notebook_exporting_notes_progress">Exportando notas (%1$d/%2$d)…</string>
+    <string name="backup_notebook_exporting_todos">Exportando pendientes…</string>
+    <string name="backup_notebook_export_done">Exportación completa</string>
+    <string name="backup_notebook_reading">Leyendo archivo de respaldo…</string>
+    <string name="backup_notebook_extracting">Extrayendo elementos…</string>
+    <string name="backup_notebook_processing_notes">Procesando notas (%1$d importadas, %2$d omitidas)…</string>
+    <string name="backup_notebook_processing_todos">Procesando pendientes (%1$d importados, %2$d omitidos)…</string>
+    <string name="backup_notebook_import_done">Importación completa</string>
+    <string name="backup_master_collecting">Recolectando datos para respaldo maestro…</string>
+    <string name="backup_master_packaging">Iniciando empaquetado comprimido…</string>
+    <string name="backup_master_exporting_notebook">Exportando libreta y tareas…</string>
+    <string name="backup_master_exporting_notes_progress">Exportando notas (%1$d/%2$d)…</string>
+    <string name="backup_master_exporting_bookmarks">Exportando biblioteca de marcadores…</string>
+    <string name="backup_master_exporting_settings">Exportando ajustes de usuario…</string>
+    <string name="backup_master_export_done">Respaldo maestro completado con éxito</string>
+    <string name="backup_master_validating">Validando paquete de respaldo…</string>
+    <string name="backup_master_wiping">Ejecutando limpieza total previa…</string>
+    <string name="backup_master_reading">Leyendo archivo comprimido…</string>
+    <string name="backup_master_restoring_bookmarks">Restaurando biblioteca de colecciones y marcadores…</string>
+    <string name="backup_master_restoring_notes">Restaurando notas de la libreta…</string>
+    <string name="backup_master_restoring_todos">Restaurando listas de tareas y subtareas…</string>
+    <string name="backup_master_restoring_settings">Restaurando ajustes y preferencias…</string>
+    <string name="backup_master_restore_done">Restauración completada con éxito</string>
 
 </resources>

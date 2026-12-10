@@ -1,5 +1,8 @@
 package com.ixeken.drafto.data.backup
 
+import android.content.Context
+import androidx.annotation.StringRes
+import com.ixeken.drafto.core.R
 import com.ixeken.drafto.domain.model.Note
 import com.ixeken.drafto.domain.model.TodoItem
 import com.ixeken.drafto.domain.repository.NoteRepository
@@ -105,8 +108,14 @@ data class NotebookBackupProgressState(
 class NotebookBackupManager(
     private val noteRepository: NoteRepository,
     private val todoRepository: TodoRepository,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val context: Context? = null
 ) {
+
+    private fun str(@StringRes resId: Int, fallback: String, vararg args: Any): String {
+        val ctx = context ?: return if (args.isEmpty()) fallback else fallback.format(*args)
+        return if (args.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *args)
+    }
 
     /**
      * Exporta todas las notas y tareas existentes a un flujo [OutputStream] comprimido en formato ZIP.
@@ -125,12 +134,12 @@ class NotebookBackupManager(
         onProgress: (Float, String) -> Unit = { _, _ -> }
     ): Result<NotebookBackupSummary> = withContext(ioDispatcher) {
         try {
-            onProgress(0.1f, "Preparing notes and to-dos...")
+            onProgress(0.1f, str(R.string.backup_notebook_preparing, "Preparing notes and to-dos…"))
 
             val notes = noteRepository.getAllNotesSync()
             val todos = todoRepository.getAllTodosSync()
 
-            onProgress(0.3f, "Exporting notes...")
+            onProgress(0.3f, str(R.string.backup_notebook_exporting_notes, "Exporting notes…"))
 
             ZipOutputStream(BufferedOutputStream(outputStream)).use { zipOut ->
                 val usedNames = mutableSetOf<String>()
@@ -154,12 +163,20 @@ class NotebookBackupManager(
 
                     if (notes.isNotEmpty()) {
                         val progress = 0.3f + (0.5f * (index + 1) / notes.size)
-                        onProgress(progress, "Exporting notes (${index + 1}/${notes.size})...")
+                        onProgress(
+                            progress,
+                            str(
+                                R.string.backup_notebook_exporting_notes_progress,
+                                "Exporting notes (%d/%d)…",
+                                index + 1,
+                                notes.size
+                            )
+                        )
                     }
                 }
 
                 if (todos.isNotEmpty()) {
-                    onProgress(0.85f, "Exporting to-dos...")
+                    onProgress(0.85f, str(R.string.backup_notebook_exporting_todos, "Exporting to-dos…"))
                     val todosContent = MarkdownTodoParser.exportToMarkdown(todos)
                     zipOut.putNextEntry(ZipEntry("todos.md"))
                     zipOut.write(todosContent.toByteArray(StandardCharsets.UTF_8))
@@ -170,7 +187,7 @@ class NotebookBackupManager(
                 zipOut.flush()
             }
 
-            onProgress(1.0f, "Export complete")
+            onProgress(1.0f, str(R.string.backup_notebook_export_done, "Export complete"))
             Result.success(
                 NotebookBackupSummary(
                     notesCount = notes.size,
@@ -308,7 +325,7 @@ class NotebookBackupManager(
         onProgress: (Float, String) -> Unit = { _, _ -> }
     ): Result<NotebookImportSummary> = withContext(ioDispatcher) {
         try {
-            onProgress(0.1f, "Reading backup archive...")
+            onProgress(0.1f, str(R.string.backup_notebook_reading, "Reading backup archive…"))
 
             val existingNotes = noteRepository.getAllNotesSync()
             val existingNoteKeys = existingNotes.map { NoteMatchKey(it.title, it.content) }.toMutableSet()
@@ -321,7 +338,7 @@ class NotebookBackupManager(
             var todosImported = 0
             var todosSkipped = 0
 
-            onProgress(0.3f, "Extracting entries...")
+            onProgress(0.3f, str(R.string.backup_notebook_extracting, "Extracting entries…"))
 
             ZipInputStream(BufferedInputStream(inputStream)).use { zipIn ->
                 var entry = zipIn.nextEntry
@@ -348,7 +365,15 @@ class NotebookBackupManager(
                                 noteRepository.saveNote(parsedNote)
                                 notesImported++
                             }
-                            onProgress(0.6f, "Processing notes ($notesImported imported, $notesSkipped skipped)...")
+                            onProgress(
+                                0.6f,
+                                str(
+                                    R.string.backup_notebook_processing_notes,
+                                    "Processing notes (%d imported, %d skipped)…",
+                                    notesImported,
+                                    notesSkipped
+                                )
+                            )
                         }
                         rawName == "todos.md" || rawName.endsWith("/todos.md") -> {
                             val content = zipIn.readBytes().toString(StandardCharsets.UTF_8)
@@ -363,7 +388,15 @@ class NotebookBackupManager(
                                     todosImported++
                                 }
                             }
-                            onProgress(0.85f, "Processing to-dos ($todosImported imported, $todosSkipped skipped)...")
+                            onProgress(
+                                0.85f,
+                                str(
+                                    R.string.backup_notebook_processing_todos,
+                                    "Processing to-dos (%d imported, %d skipped)…",
+                                    todosImported,
+                                    todosSkipped
+                                )
+                            )
                         }
                     }
 
@@ -372,7 +405,7 @@ class NotebookBackupManager(
                 }
             }
 
-            onProgress(1.0f, "Import complete")
+            onProgress(1.0f, str(R.string.backup_notebook_import_done, "Import complete"))
             Result.success(
                 NotebookImportSummary(
                     notesImported = notesImported,

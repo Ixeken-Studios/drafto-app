@@ -2,6 +2,8 @@ package com.ixeken.drafto.data.backup
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
+import com.ixeken.drafto.core.R
 import com.ixeken.drafto.domain.model.Bookmark
 import com.ixeken.drafto.domain.model.BookmarkBackupPayload
 import com.ixeken.drafto.domain.model.BookmarkCollection
@@ -42,8 +44,14 @@ class BookmarkBackupManager(
         isLenient = true
         coerceInputValues = true
         encodeDefaults = true
-    }
+    },
+    private val context: Context? = null
 ) {
+
+    private fun str(@StringRes resId: Int, fallback: String, vararg args: Any): String {
+        val ctx = context ?: return if (args.isEmpty()) fallback else fallback.format(*args)
+        return if (args.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *args)
+    }
 
     /**
      * Exporta los marcadores hacia un [OutputStream] en el formato solicitado.
@@ -61,7 +69,7 @@ class BookmarkBackupManager(
         onProgress: (Float, String) -> Unit = { _, _ -> }
     ): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            onProgress(0.1f, "Preparing bookmarks...")
+            onProgress(0.1f, str(R.string.backup_bookmarks_preparing, "Preparing bookmarks…"))
 
             val itemsToExport: List<Pair<Bookmark, List<BookmarkCollection>>>
             val totalCount: Int
@@ -78,7 +86,7 @@ class BookmarkBackupManager(
                 totalCount = itemsToExport.size
             }
 
-            onProgress(0.4f, "Generating export data...")
+            onProgress(0.4f, str(R.string.backup_bookmarks_generating, "Generating export data…"))
 
             val content = when (format) {
                 BookmarkExportFormat.HTML -> {
@@ -115,13 +123,13 @@ class BookmarkBackupManager(
                 }
             }
 
-            onProgress(0.8f, "Writing file...")
+            onProgress(0.8f, str(R.string.backup_bookmarks_writing, "Writing file…"))
             outputStream.use { stream ->
                 stream.write(content.toByteArray(StandardCharsets.UTF_8))
                 stream.flush()
             }
 
-            onProgress(1.0f, "Export completed!")
+            onProgress(1.0f, str(R.string.backup_bookmarks_export_done, "Export completed!"))
             totalCount
         }
     }
@@ -138,7 +146,7 @@ class BookmarkBackupManager(
         onProgress: (Float, String) -> Unit = { _, _ -> }
     ): Result<Pair<Int, Int>> = withContext(Dispatchers.IO) {
         runCatching {
-            onProgress(0.1f, "Reading bookmarks file...")
+            onProgress(0.1f, str(R.string.backup_bookmarks_reading, "Reading bookmarks file…"))
             val rawContent = inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
             val cleanContent = rawContent.trim().removePrefix("\uFEFF").trim()
 
@@ -155,14 +163,14 @@ class BookmarkBackupManager(
                 throw IllegalArgumentException("Unsupported or invalid bookmark file format")
             }
 
-            onProgress(0.3f, "Parsing bookmarks and collections...")
+            onProgress(0.3f, str(R.string.backup_bookmarks_parsing, "Parsing bookmarks and collections…"))
 
             if (isJson) {
                 val payload = json.decodeFromString<BookmarkBackupPayload>(cleanContent)
                 val bookmarksCount = payload.bookmarks.size
                 val collectionsCount = payload.collections.size
 
-                onProgress(0.6f, "Restoring database...")
+                onProgress(0.6f, str(R.string.backup_bookmarks_restoring_db, "Restoring database…"))
                 for (col in payload.collections) {
                     bookmarkRepository.saveCollection(col)
                 }
@@ -179,7 +187,7 @@ class BookmarkBackupManager(
                     }
                 }
 
-                onProgress(1.0f, "Import completed!")
+                onProgress(1.0f, str(R.string.backup_bookmarks_import_done, "Import completed!"))
                 Pair(bookmarksCount, collectionsCount)
             } else {
                 val result = BookmarkHtmlParser.parseHtml(cleanContent)
@@ -187,7 +195,10 @@ class BookmarkBackupManager(
                     return@runCatching Pair(0, 0)
                 }
 
-                onProgress(0.5f, "Processing ${result.bookmarks.size} bookmarks...")
+                onProgress(
+                    0.5f,
+                    str(R.string.backup_bookmarks_processing_count, "Processing %d bookmarks…", result.bookmarks.size)
+                )
 
                 val domainItems = result.bookmarks.map { parsed ->
                     val domain = extractDomain(parsed.url)
@@ -204,10 +215,10 @@ class BookmarkBackupManager(
                     Pair(bookmark, parsed.folderHierarchy)
                 }
 
-                onProgress(0.7f, "Saving to database...")
+                onProgress(0.7f, str(R.string.backup_bookmarks_saving_db, "Saving to database…"))
                 val counts = bookmarkRepository.importBookmarksBatch(domainItems)
 
-                onProgress(1.0f, "Import completed!")
+                onProgress(1.0f, str(R.string.backup_bookmarks_import_done, "Import completed!"))
                 counts
             }
         }.onFailure { exception ->

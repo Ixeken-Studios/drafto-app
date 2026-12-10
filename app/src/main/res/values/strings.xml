@@ -550,6 +550,11 @@
     <string name="share_target_save_bookmark">Save bookmark</string>
     <string name="share_target_toast_note_saved">Note saved</string>
     <string name="share_target_toast_bookmark_saved">Bookmark saved</string>
+    <string name="share_target_default_link_title">Shared link</string>
+    <string name="share_target_default_note_title">Shared note</string>
+    <string name="share_target_default_media_title">Shared attachment</string>
+    <string name="share_target_default_multiple_media_title">Shared files</string>
+    <string name="share_target_link_notes_placeholder">Add thoughts or notes about the link…</string>
 
     <!-- ========================================================================================= -->
     <!-- SECTION 18: DOCUMENT ATTACHMENTS & SYSTEM VIEWERS -->
@@ -771,5 +776,44 @@
     <string name="walkthrough_action_skip">Skip</string>
     <string name="walkthrough_action_next">Next</string>
     <string name="walkthrough_action_back">Back</string>
+
+    <!-- ========================================================================================= -->
+    <!-- SECTION 26: BACKUP & RESTORE PROGRESS -->
+    <!-- ========================================================================================= -->
+    <string name="backup_bookmarks_preparing">Preparing bookmarks…</string>
+    <string name="backup_bookmarks_generating">Generating export data…</string>
+    <string name="backup_bookmarks_writing">Writing file…</string>
+    <string name="backup_bookmarks_export_done">Export completed!</string>
+    <string name="backup_bookmarks_reading">Reading bookmarks file…</string>
+    <string name="backup_bookmarks_parsing">Parsing bookmarks and collections…</string>
+    <string name="backup_bookmarks_restoring_db">Restoring database…</string>
+    <string name="backup_bookmarks_processing_count">Processing %1$d bookmarks…</string>
+    <string name="backup_bookmarks_saving_db">Saving to database…</string>
+    <string name="backup_bookmarks_import_done">Import completed!</string>
+    <string name="backup_notebook_preparing">Preparing notes and to-dos…</string>
+    <string name="backup_notebook_exporting_notes">Exporting notes…</string>
+    <string name="backup_notebook_exporting_notes_progress">Exporting notes (%1$d/%2$d)…</string>
+    <string name="backup_notebook_exporting_todos">Exporting to-dos…</string>
+    <string name="backup_notebook_export_done">Export complete</string>
+    <string name="backup_notebook_reading">Reading backup archive…</string>
+    <string name="backup_notebook_extracting">Extracting entries…</string>
+    <string name="backup_notebook_processing_notes">Processing notes (%1$d imported, %2$d skipped)…</string>
+    <string name="backup_notebook_processing_todos">Processing to-dos (%1$d imported, %2$d skipped)…</string>
+    <string name="backup_notebook_import_done">Import complete</string>
+    <string name="backup_master_collecting">Collecting data for master backup…</string>
+    <string name="backup_master_packaging">Starting compressed packaging…</string>
+    <string name="backup_master_exporting_notebook">Exporting notebook and tasks…</string>
+    <string name="backup_master_exporting_notes_progress">Exporting notes (%1$d/%2$d)…</string>
+    <string name="backup_master_exporting_bookmarks">Exporting bookmark library…</string>
+    <string name="backup_master_exporting_settings">Exporting user settings…</string>
+    <string name="backup_master_export_done">Master backup completed successfully</string>
+    <string name="backup_master_validating">Validating backup package…</string>
+    <string name="backup_master_wiping">Running full pre-restore wipe…</string>
+    <string name="backup_master_reading">Reading compressed archive…</string>
+    <string name="backup_master_restoring_bookmarks">Restoring collections and bookmarks library…</string>
+    <string name="backup_master_restoring_notes">Restoring notebook notes…</string>
+    <string name="backup_master_restoring_todos">Restoring to-do lists and subtasks…</string>
+    <string name="backup_master_restoring_settings">Restoring settings and preferences…</string>
+    <string name="backup_master_restore_done">Restore completed successfully</string>
 
 </resources>
