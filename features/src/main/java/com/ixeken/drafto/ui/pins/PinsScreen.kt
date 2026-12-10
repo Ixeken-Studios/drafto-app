@@ -662,10 +662,11 @@ private fun PinnedTodoGridCard(
 
                 // Due Date or Creation Date
                 val todayText = stringResource(R.string.date_today)
+                val tomorrowText = stringResource(R.string.date_tomorrow)
                 val yesterdayText = stringResource(R.string.date_yesterday)
                 val dueDate = todo.dueDate
                 val dateLabel = if (dueDate != null) {
-                    formatTodoDueDate(dueDate, todayText, yesterdayText)
+                    formatTodoDueDate(dueDate, todayText, yesterdayText, tomorrowText)
                 } else {
                     formatDate(todo.createdAt)
                 }

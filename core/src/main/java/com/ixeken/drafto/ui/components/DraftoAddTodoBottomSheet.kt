@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -80,6 +81,9 @@ import com.ixeken.drafto.ui.theme.PaddingScreenHorizontal
 import com.ixeken.drafto.ui.theme.PaddingSmall
 import com.ixeken.drafto.ui.theme.PoppinsFontFamily
 import com.ixeken.drafto.ui.theme.PureWhite
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Locale
 
 /**
  * Hoja modal interactiva para la creación y edición estructurada de listas de tareas (To-do).
@@ -442,8 +446,20 @@ fun DraftoAddTodoBottomSheet(
 
                 Spacer(modifier = Modifier.height(PaddingSmall))
 
-                val formattedDate = remember(dueDate) {
-                    dueDate?.let { DraftoDateFormatter.formatTodoDueDate(it) }
+                val todayText = stringResource(R.string.date_today)
+                val tomorrowText = stringResource(R.string.date_tomorrow)
+                val yesterdayText = stringResource(R.string.date_yesterday)
+                val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+                val formattedDate = remember(dueDate, todayText, tomorrowText, yesterdayText, locale) {
+                    dueDate?.let {
+                        DraftoDateFormatter.formatTodoDueDate(
+                            timestamp = it,
+                            todayText = todayText,
+                            tomorrowText = tomorrowText,
+                            yesterdayText = yesterdayText,
+                            locale = locale
+                        )
+                    }
                 }
 
                 Surface(
@@ -586,7 +602,7 @@ fun DraftoAddTodoBottomSheet(
         // 9. Diálogo nativo DatePickerDialog para selección de fecha
         if (showDatePicker) {
             val datePickerState = rememberDatePickerState(
-                initialSelectedDateMillis = dueDate ?: System.currentTimeMillis()
+                initialSelectedDateMillis = dueDate ?: LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
             )
             DatePickerDialog(
                 onDismissRequest = { showDatePicker = false },

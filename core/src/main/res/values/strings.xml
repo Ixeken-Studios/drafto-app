@@ -161,6 +161,7 @@
     <string name="draft_prefix">Draft: %1$s</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="date_today">Today</string>
+    <string name="date_tomorrow">Tomorrow</string>
     <string name="date_yesterday">Yesterday</string>
     <string name="untitled_note">Untitled</string>
     <string name="badge_recommended">Recommended</string>

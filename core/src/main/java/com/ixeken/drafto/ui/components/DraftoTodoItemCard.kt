@@ -92,14 +92,15 @@ private val CardDateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPatte
 fun formatTodoDueDate(
     timestamp: Long,
     todayText: String = "Today",
-    yesterdayText: String = "Yesterday"
+    yesterdayText: String = "Yesterday",
+    tomorrowText: String = "Tomorrow"
 ): String {
     val dueDate = Instant.ofEpochMilli(timestamp).atZone(ZoneOffset.UTC).toLocalDate()
     val today = LocalDate.now(ZoneOffset.UTC)
 
     return when {
         dueDate.isEqual(today) -> todayText
-        dueDate.isEqual(today.plusDays(1)) -> "Tomorrow"
+        dueDate.isEqual(today.plusDays(1)) -> tomorrowText
         dueDate.isEqual(today.minusDays(1)) -> yesterdayText
         else -> dueDate.format(DueDateFormatter)
     }

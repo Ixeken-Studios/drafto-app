@@ -1,7 +1,10 @@
 package com.ixeken.drafto.ui.utils
 
 import java.text.SimpleDateFormat
-import java.util.Calendar
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -15,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 object DraftoDateFormatter {
 
     private val formatters = ConcurrentHashMap<String, ThreadLocal<SimpleDateFormat>>()
+    private val dateTimeFormatters = ConcurrentHashMap<String, DateTimeFormatter>()
 
     private fun getFormatter(pattern: String, locale: Locale = Locale.getDefault()): SimpleDateFormat {
         val key = "$pattern-${locale.toLanguageTag()}"
@@ -22,6 +26,13 @@ object DraftoDateFormatter {
             ThreadLocal.withInitial { SimpleDateFormat(pattern, locale) }
         }
         return threadLocal.get() ?: SimpleDateFormat(pattern, locale)
+    }
+
+    private fun getDateTimeFormatter(pattern: String, locale: Locale = Locale.getDefault()): DateTimeFormatter {
+        val key = "$pattern-${locale.toLanguageTag()}"
+        return dateTimeFormatters.computeIfAbsent(key) {
+            DateTimeFormatter.ofPattern(pattern, locale)
+        }
     }
 
     /**
@@ -49,23 +60,26 @@ object DraftoDateFormatter {
     }
 
     /**
-     * Formatea una fecha de vencimiento para tarjetas de tareas (To-Dos) con resolución relativa inteligente.
-     * Si corresponde al día de hoy o mañana, devuelve un texto contextual breve.
+     * Formatea una fecha de vencimiento para tarjetas y formularios de tareas (To-Dos) con resolución relativa localizada.
+     * Interpreta el timestamp en UTC para mantener paridad exacta con los milisegundos emitidos por DatePicker.
      */
-    fun formatTodoDueDate(timestamp: Long, locale: Locale = Locale.getDefault()): String {
+    fun formatTodoDueDate(
+        timestamp: Long,
+        todayText: String = "Today",
+        tomorrowText: String = "Tomorrow",
+        yesterdayText: String = "Yesterday",
+        locale: Locale = Locale.getDefault(),
+        today: LocalDate = LocalDate.now()
+    ): String {
         if (timestamp <= 0L) return ""
-        val now = Calendar.getInstance()
-        val target = Calendar.getInstance().apply { timeInMillis = timestamp }
-
-        val isSameYear = now.get(Calendar.YEAR) == target.get(Calendar.YEAR)
-        val isSameDay = isSameYear && now.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
-        val isTomorrow = isSameYear && target.get(Calendar.DAY_OF_YEAR) - now.get(Calendar.DAY_OF_YEAR) == 1
+        val targetDate = Instant.ofEpochMilli(timestamp).atZone(ZoneOffset.UTC).toLocalDate()
 
         return when {
-            isSameDay -> "Hoy"
-            isTomorrow -> "Mañana"
-            isSameYear -> getFormatter("d MMM", locale).format(Date(timestamp))
-            else -> getFormatter("d MMM yyyy", locale).format(Date(timestamp))
+            targetDate.isEqual(today) -> todayText
+            targetDate.isEqual(today.plusDays(1)) -> tomorrowText
+            targetDate.isEqual(today.minusDays(1)) -> yesterdayText
+            targetDate.year == today.year -> targetDate.format(getDateTimeFormatter("d MMM", locale))
+            else -> targetDate.format(getDateTimeFormatter("d MMM yyyy", locale))
         }
     }
 }
