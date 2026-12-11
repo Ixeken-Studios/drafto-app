@@ -537,6 +537,15 @@
     <string name="appearance_section_navbar">Efecto cristal</string>
     <string name="appearance_item_navbar_blur_title">Desenfoque global</string>
     <string name="appearance_item_navbar_blur_subtitle">Efecto de cristal esmerilado en tiempo real en toda la app</string>
+    <string name="appearance_item_blur_profile_title">Calidad del desenfoque</string>
+    <string name="appearance_blur_profile_auto">Automático</string>
+    <string name="appearance_blur_profile_performance">Rendimiento</string>
+    <string name="appearance_blur_profile_balanced">Balanceado</string>
+    <string name="appearance_blur_profile_quality">Alta calidad</string>
+    <string name="appearance_blur_profile_desc_auto">Se adapta automáticamente entre balanceado y rendimiento según el estado del dispositivo</string>
+    <string name="appearance_blur_profile_desc_performance">Prioriza máxima fluidez (FPS) y menor consumo de GPU</string>
+    <string name="appearance_blur_profile_desc_balanced">Equilibrio recomendado entre nitidez y rendimiento</string>
+    <string name="appearance_blur_profile_desc_quality">Máxima nitidez y detalle del desenfoque</string>
     <string name="appearance_item_reduce_motion_title">Reducir animaciones</string>
     <string name="appearance_item_reduce_motion_subtitle">Desactiva efectos de movimiento y prioriza el rendimiento en dispositivos modestos</string>
     <string name="appearance_item_font_size_title">Tamaño de fuente</string>

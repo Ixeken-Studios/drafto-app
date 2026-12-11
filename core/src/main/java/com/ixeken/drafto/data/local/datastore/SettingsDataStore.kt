@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.ixeken.drafto.ui.theme.DraftoBlurProfile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -26,6 +27,7 @@ data class UserPreferences(
     val accentColor: String = "monochrome",
     val isNavbarBlurEnabled: Boolean = false,
     val isGlobalBlurEnabled: Boolean = isNavbarBlurEnabled,
+    val blurProfile: String = DraftoBlurProfile.Default.storageKey,
     val isLockAppEnabled: Boolean = false,
     val isCheckUpdateOnStartEnabled: Boolean = false,
     val isClipboardAutoDetectEnabled: Boolean = false,
@@ -54,6 +56,7 @@ class SettingsDataStore @Inject constructor(
         val FONT_SIZE_STEP = intPreferencesKey("settings_font_size_step")
         val ACCENT_COLOR = stringPreferencesKey("settings_accent_color")
         val NAVBAR_BLUR = booleanPreferencesKey("settings_navbar_blur_enabled")
+        val BLUR_PROFILE = stringPreferencesKey("settings_blur_profile")
         val REDUCE_MOTION = booleanPreferencesKey("settings_reduce_motion")
         val LOCK_APP = booleanPreferencesKey("settings_lock_app")
         val CHECK_UPDATE_ON_START = booleanPreferencesKey("settings_check_update_on_start")
@@ -126,6 +129,7 @@ class SettingsDataStore @Inject constructor(
             accentColor = prefs[Keys.ACCENT_COLOR] ?: "monochrome",
             isNavbarBlurEnabled = blurEnabled,
             isGlobalBlurEnabled = blurEnabled,
+            blurProfile = DraftoBlurProfile.fromStorageKey(prefs[Keys.BLUR_PROFILE]).storageKey,
             isLockAppEnabled = lockApp,
             isCheckUpdateOnStartEnabled = prefs[Keys.CHECK_UPDATE_ON_START] ?: false,
             isClipboardAutoDetectEnabled = prefs[Keys.CLIPBOARD_AUTO_DETECT] ?: false,
@@ -240,6 +244,16 @@ class SettingsDataStore @Inject constructor(
      */
     suspend fun setGlobalBlurEnabled(enabled: Boolean) {
         setNavbarBlurEnabled(enabled)
+    }
+
+    /**
+     * Persiste el perfil de calidad y rendimiento del efecto desenfoque/blur.
+     */
+    suspend fun setBlurProfile(profile: String) {
+        val normalized = DraftoBlurProfile.fromStorageKey(profile).storageKey
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.BLUR_PROFILE] = normalized
+        }
     }
 
     /**

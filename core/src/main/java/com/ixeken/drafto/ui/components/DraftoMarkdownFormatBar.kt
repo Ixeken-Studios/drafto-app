@@ -30,7 +30,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import com.ixeken.drafto.core.R
-import com.ixeken.drafto.ui.theme.DraftoGlassMaterial
 import com.ixeken.drafto.ui.theme.DraftoShapeCircle
 import com.ixeken.drafto.ui.theme.DraftoShapePill
 import com.ixeken.drafto.ui.theme.DraftoTheme
@@ -43,10 +42,7 @@ import com.ixeken.drafto.ui.theme.LocalHazeState
 import com.ixeken.drafto.ui.theme.NavBarContextualButtonSize
 import com.ixeken.drafto.ui.theme.NavBarContextualIconSize
 import com.ixeken.drafto.ui.theme.draftoGlass
-import com.ixeken.drafto.ui.theme.toHazeStyle
-import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.hazeBlur
 
 /**
  * Barra rápida de herramientas de formato Markdown para la barra de redacción de chat.

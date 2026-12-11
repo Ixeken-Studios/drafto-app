@@ -641,6 +641,15 @@
     <string name="appearance_section_navbar">Glassmorphism</string>
     <string name="appearance_item_navbar_blur_title">Global blur</string>
     <string name="appearance_item_navbar_blur_subtitle">Real-time frosted glass effect across the app</string>
+    <string name="appearance_item_blur_profile_title">Blur quality</string>
+    <string name="appearance_blur_profile_auto">Auto</string>
+    <string name="appearance_blur_profile_performance">Performance</string>
+    <string name="appearance_blur_profile_balanced">Balanced</string>
+    <string name="appearance_blur_profile_quality">Quality</string>
+    <string name="appearance_blur_profile_desc_auto">Adapts automatically between balanced and performance based on device state</string>
+    <string name="appearance_blur_profile_desc_performance">Prioritizes smooth frame rates and lower GPU usage</string>
+    <string name="appearance_blur_profile_desc_balanced">Recommended balance between clarity and performance</string>
+    <string name="appearance_blur_profile_desc_quality">Maximum blur sharpness and detail</string>
     <string name="appearance_item_reduce_motion_title">Reduce animations</string>
     <string name="appearance_item_reduce_motion_subtitle">Disable motion effects and prioritize performance for low-end devices</string>
     <string name="appearance_item_font_size_title">Font scale</string>

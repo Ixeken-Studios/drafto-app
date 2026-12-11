@@ -50,9 +50,7 @@ import com.ixeken.drafto.ui.theme.VerticalMenuMinWidth
 import com.ixeken.drafto.ui.theme.VerticalMenuQuickActionButtonSize
 import com.ixeken.drafto.ui.theme.VerticalMenuQuickActionIconSize
 import com.ixeken.drafto.ui.theme.VerticalMenuQuickActionSpacing
-import com.ixeken.drafto.ui.theme.toHazeStyle
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.hazeBlur
+import com.ixeken.drafto.ui.theme.draftoGlass
 
 /**
  * Menú contextual / DropdownMenu Nothing OS 5 unificado para todo el ecosistema de Drafto.
@@ -85,11 +83,7 @@ fun DraftoVerticalMenu(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val hazeState = LocalHazeState.current
-    val surfaceColor = if (isBlurEnabled && hazeState != null) {
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
-    } else {
-        DraftoTheme.colors.cardSurface
-    }
+    val translucentSurfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
 
     DropdownMenu(
         expanded = expanded,
@@ -110,16 +104,14 @@ fun DraftoVerticalMenu(
                 ambientColor = Color.Black.copy(alpha = 0.16f),
                 spotColor = Color.Transparent
             )
-            .clip(DraftoShapeVerticalMenu)
-            .then(
-                if (isBlurEnabled && hazeState != null) {
-                    Modifier.hazeBlur(
-                        input = HazeInput.Sources(hazeState),
-                        style = DraftoGlassMaterial.Default.toHazeStyle()
-                    )
-                } else Modifier
+            .draftoGlass(
+                shape = DraftoShapeVerticalMenu,
+                isBlurEnabled = isBlurEnabled,
+                hazeState = hazeState,
+                surfaceColor = translucentSurfaceColor,
+                fallbackColor = DraftoTheme.colors.cardSurface,
+                useWindowBackdrop = false
             )
-            .background(surfaceColor)
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f),

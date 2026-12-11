@@ -37,9 +37,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ixeken.drafto.ui.theme.DraftoGlassMaterial
 import com.ixeken.drafto.ui.theme.DraftoTheme
 import com.ixeken.drafto.ui.theme.LocalDraftoBlurEnabled
+import com.ixeken.drafto.ui.theme.LocalDraftoGlassMaterial
 import com.ixeken.drafto.ui.theme.LocalHazeState
 import com.ixeken.drafto.ui.theme.PaddingScreenHorizontal
 import com.ixeken.drafto.ui.theme.PaddingScreenTopBarBottom
@@ -68,36 +68,35 @@ fun DraftoStickyHeader(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val hazeState = LocalHazeState.current
-    val fallbackSurfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
-    val progressiveStyle = DraftoGlassMaterial.Default.toProgressiveTopHazeStyle()
+    val shouldBlur = isScrolled && isBlurEnabled && hazeState != null
 
-    val fallbackBrush = remember(fallbackSurfaceColor) {
-        Brush.verticalGradient(
-            0.0f to fallbackSurfaceColor,
-            0.78f to fallbackSurfaceColor,
-            1.0f to Color.Transparent
-        )
+    val surfaceModifier = when {
+        shouldBlur -> {
+            val glassMaterial = LocalDraftoGlassMaterial.current
+            Modifier.hazeBlur(
+                input = HazeInput.Backdrop(hazeState!!),
+                style = glassMaterial.toProgressiveTopHazeStyle()
+            )
+        }
+        isScrolled && isBlurEnabled -> {
+            val fallbackSurfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+            val fallbackBrush = remember(fallbackSurfaceColor) {
+                Brush.verticalGradient(
+                    0.0f to fallbackSurfaceColor,
+                    0.78f to fallbackSurfaceColor,
+                    1.0f to Color.Transparent
+                )
+            }
+            Modifier.background(fallbackBrush)
+        }
+        isScrolled -> Modifier.background(DraftoTheme.colors.background)
+        else -> Modifier.background(Color.Transparent)
     }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(
-                if (isScrolled) {
-                    if (isBlurEnabled && hazeState != null) {
-                        Modifier.hazeBlur(
-                            input = HazeInput.Sources(hazeState),
-                            style = progressiveStyle
-                        )
-                    } else if (isBlurEnabled) {
-                        Modifier.background(fallbackBrush)
-                    } else {
-                        Modifier.background(DraftoTheme.colors.background)
-                    }
-                } else {
-                    Modifier.background(Color.Transparent)
-                }
-            )
+            .then(surfaceModifier)
     ) {
         content()
         Spacer(modifier = Modifier.height(PaddingSmall))

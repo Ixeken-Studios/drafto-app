@@ -54,9 +54,7 @@ import com.ixeken.drafto.ui.theme.ToastMaxWidth
 import com.ixeken.drafto.ui.theme.ToastPaddingHorizontal
 import com.ixeken.drafto.ui.theme.ToastPaddingVertical
 import com.ixeken.drafto.ui.theme.ToastSpacing
-import com.ixeken.drafto.ui.theme.toHazeStyle
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.hazeBlur
+import com.ixeken.drafto.ui.theme.draftoGlass
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -151,12 +149,6 @@ fun DraftoFloatingToast(
     val hazeState = LocalHazeState.current
     val isBlurEnabled = LocalDraftoBlurEnabled.current
 
-    val surfaceColor = if (isBlurEnabled && hazeState != null) {
-        DraftoTheme.colors.navBarSurfaceTranslucent
-    } else {
-        DraftoTheme.colors.navBarSurface
-    }
-
     val dismissInteractionSource = remember { MutableInteractionSource() }
 
     Box(
@@ -168,18 +160,14 @@ fun DraftoFloatingToast(
                 spotColor = Color.Black.copy(alpha = 0.35f),
                 ambientColor = Color.Black.copy(alpha = 0.25f)
             )
-            .clip(DraftoToastShape)
-            .then(
-                if (isBlurEnabled && hazeState != null) {
-                    Modifier.hazeBlur(
-                        input = HazeInput.Sources(hazeState),
-                        style = DraftoGlassMaterial.UltraThin.toHazeStyle()
-                    )
-                } else {
-                    Modifier
-                }
+            .draftoGlass(
+                shape = DraftoToastShape,
+                isBlurEnabled = isBlurEnabled,
+                hazeState = hazeState,
+                surfaceColor = DraftoTheme.colors.navBarSurfaceTranslucent,
+                fallbackColor = DraftoTheme.colors.navBarSurface,
+                useWindowBackdrop = true
             )
-            .background(surfaceColor)
             .border(
                 width = ToastBorderWidth,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),

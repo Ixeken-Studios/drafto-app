@@ -24,8 +24,15 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -38,6 +45,7 @@ import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.MotionPhotosOff
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
@@ -71,6 +79,7 @@ import dev.chrisbanes.haze.hazeSource
 /**
  * Pantalla de configuración visual y tipográfica (Appearance).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppearanceScreen(
     uiState: SettingsUiState,
@@ -78,6 +87,7 @@ fun AppearanceScreen(
     onOpenThemeSelection: () -> Unit,
     onToggleNavbarBlur: (Boolean) -> Unit = {},
     onToggleGlobalBlur: (Boolean) -> Unit = onToggleNavbarBlur,
+    onSelectBlurProfile: (String) -> Unit = {},
     onToggleReduceMotion: (Boolean) -> Unit = {},
     onSelectAccentColor: (String) -> Unit = {},
     onChangeFontSizeStep: (Int) -> Unit
@@ -201,6 +211,106 @@ fun AppearanceScreen(
                         checked = uiState.isGlobalBlurEnabled,
                         onCheckedChange = onToggleGlobalBlur
                     )
+                }
+
+                // Selector de perfil de calidad de desenfoque (solo visible si el blur está activo)
+                AnimatedVisibility(
+                    visible = uiState.isGlobalBlurEnabled,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    val activeProfile = remember(uiState.blurProfile) {
+                        DraftoBlurProfile.fromStorageKey(uiState.blurProfile)
+                    }
+                    val profileDescRes = when (activeProfile) {
+                        DraftoBlurProfile.Auto -> R.string.appearance_blur_profile_desc_auto
+                        DraftoBlurProfile.Performance -> R.string.appearance_blur_profile_desc_performance
+                        DraftoBlurProfile.Balanced -> R.string.appearance_blur_profile_desc_balanced
+                        DraftoBlurProfile.Quality -> R.string.appearance_blur_profile_desc_quality
+                    }
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(BorderWidthThin)
+                                .background(MaterialTheme.colorScheme.outline)
+                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(SettingsItemPadding)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Tune,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(SettingsItemIconSize)
+                                )
+                                Spacer(modifier = Modifier.width(PaddingLarge))
+                                Column {
+                                    Text(
+                                        text = stringResource(R.string.appearance_item_blur_profile_title),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(PaddingMicro))
+                                    Text(
+                                        text = stringResource(profileDescRes),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(PaddingMedium))
+
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(PaddingSmall),
+                                verticalArrangement = Arrangement.spacedBy(PaddingSmall)
+                            ) {
+                                DraftoBlurProfile.entries.forEach { profile ->
+                                    val isSelected = profile == activeProfile
+                                    val labelRes = when (profile) {
+                                        DraftoBlurProfile.Auto -> R.string.appearance_blur_profile_auto
+                                        DraftoBlurProfile.Performance -> R.string.appearance_blur_profile_performance
+                                        DraftoBlurProfile.Balanced -> R.string.appearance_blur_profile_balanced
+                                        DraftoBlurProfile.Quality -> R.string.appearance_blur_profile_quality
+                                    }
+                                    val chipBg = if (isSelected) {
+                                        DraftoTheme.colors.accent
+                                    } else {
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    }
+                                    val chipFg = if (isSelected) {
+                                        DraftoTheme.colors.onAccent
+                                    } else {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    }
+
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(DraftoShapePill)
+                                            .background(chipBg)
+                                            .clickable { onSelectBlurProfile(profile.storageKey) }
+                                            .padding(horizontal = PaddingLarge, vertical = PaddingSmall),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = stringResource(labelRes),
+                                            style = MaterialTheme.typography.labelLarge.copy(
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                            ),
+                                            color = chipFg
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 Box(

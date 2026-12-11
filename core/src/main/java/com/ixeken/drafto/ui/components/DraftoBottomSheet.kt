@@ -77,9 +77,7 @@ import com.ixeken.drafto.ui.theme.SheetDragHandleHeight
 import com.ixeken.drafto.ui.theme.SheetDragHandleVerticalPadding
 import com.ixeken.drafto.ui.theme.SheetDragHandleWidth
 import com.ixeken.drafto.ui.theme.SheetHeaderPaddingBottom
-import com.ixeken.drafto.ui.theme.toHazeStyle
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.hazeBlur
+import com.ixeken.drafto.ui.theme.draftoGlass
 
 import com.ixeken.drafto.ui.theme.findActivity
 
@@ -131,11 +129,7 @@ fun DraftoModalBottomSheet(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val hazeState = LocalHazeState.current
-    val surfaceColor = if (isBlurEnabled && hazeState != null) {
-        DraftoTheme.colors.bottomSheetSurface.copy(alpha = 0.94f)
-    } else {
-        DraftoTheme.colors.bottomSheetSurface
-    }
+    val translucentSurfaceColor = DraftoTheme.colors.bottomSheetSurface.copy(alpha = 0.86f)
     val isDark = DraftoTheme.colors.isDark
 
     val view = LocalView.current
@@ -180,18 +174,14 @@ fun DraftoModalBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (isFullScreen) Modifier.fillMaxHeight() else Modifier)
-                .clip(DraftoShapeBottomSheet)
-                .then(
-                    if (isBlurEnabled && hazeState != null) {
-                        Modifier.hazeBlur(
-                            input = HazeInput.Sources(hazeState),
-                            style = DraftoGlassMaterial.Default.toHazeStyle()
-                        )
-                    } else {
-                        Modifier
-                    }
+                .draftoGlass(
+                    shape = DraftoShapeBottomSheet,
+                    isBlurEnabled = isBlurEnabled,
+                    hazeState = hazeState,
+                    surfaceColor = translucentSurfaceColor,
+                    fallbackColor = DraftoTheme.colors.bottomSheetSurface,
+                    useWindowBackdrop = false
                 )
-                .background(surfaceColor)
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                 .padding(bottom = 16.dp),
             content = content

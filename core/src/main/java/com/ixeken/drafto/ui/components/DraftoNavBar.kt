@@ -73,9 +73,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.ixeken.drafto.core.R
 import com.ixeken.drafto.ui.theme.*
-import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.hazeBlur
 
 /**
  * Modos de presentación para la barra de navegación dinámica.
@@ -192,7 +190,6 @@ fun DraftoNavBar(
         label = "rightButtonCornerRadius"
     )
     val rightButtonMorphShape = RoundedCornerShape(rightButtonCornerRadius)
-    val surfaceColor = if (isBlurEnabled && hazeState != null) DraftoTheme.colors.navBarSurfaceTranslucent else DraftoTheme.colors.navBarSurface
     val navShadow = DraftoTheme.colors.navBarShadow
 
     Box(
@@ -225,18 +222,15 @@ fun DraftoNavBar(
                         spotColor = navShadow,
                         ambientColor = navShadow
                     )
-                    .clip(capsuleShape)
-                    .then(
-                        if (isBlurEnabled && hazeState != null) {
-                            Modifier.hazeBlur(
-                                input = HazeInput.Sources(hazeState),
-                                style = glassMaterial.toHazeStyle()
-                            )
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .background(surfaceColor),
+                    .draftoGlass(
+                        shape = capsuleShape,
+                        isBlurEnabled = isBlurEnabled,
+                        hazeState = hazeState,
+                        material = glassMaterial,
+                        surfaceColor = DraftoTheme.colors.navBarSurfaceTranslucent,
+                        fallbackColor = DraftoTheme.colors.navBarSurface,
+                        useWindowBackdrop = true
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 // Contenido nítido (íconos, pestañas y acciones)
@@ -320,18 +314,15 @@ fun DraftoNavBar(
                         spotColor = navShadow,
                         ambientColor = navShadow
                     )
-                    .clip(rightButtonMorphShape)
-                    .then(
-                        if (isBlurEnabled && hazeState != null) {
-                            Modifier.hazeBlur(
-                                input = HazeInput.Sources(hazeState),
-                                style = glassMaterial.toHazeStyle()
-                            )
-                        } else {
-                            Modifier
-                        }
+                    .draftoGlass(
+                        shape = rightButtonMorphShape,
+                        isBlurEnabled = isBlurEnabled,
+                        hazeState = hazeState,
+                        material = glassMaterial,
+                        surfaceColor = DraftoTheme.colors.navBarSurfaceTranslucent,
+                        fallbackColor = DraftoTheme.colors.navBarSurface,
+                        useWindowBackdrop = true
                     )
-                    .background(surfaceColor)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null

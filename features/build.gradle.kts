@@ -55,7 +55,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.compose.markdown)
 
-    // Haze 2.0 (Blur & Frosted Glass)
+    // Haze 2.2 (Blur & Frosted Glass)
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.haze.blur.materials)

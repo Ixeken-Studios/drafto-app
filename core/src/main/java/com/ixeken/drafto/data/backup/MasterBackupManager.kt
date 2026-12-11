@@ -52,6 +52,7 @@ data class SettingsBackupPayload(
     val fontSizeStep: Int = 2,
     val accentColor: String = "monochrome",
     val isNavbarBlurEnabled: Boolean = false,
+    val blurProfile: String = "auto",
     val isLockAppEnabled: Boolean = false,
     val isCheckUpdateOnStartEnabled: Boolean = false,
     val isVideoMuted: Boolean = false,
@@ -106,6 +107,7 @@ class MasterBackupManager(
             fontSizeStep = prefs.fontSizeStep,
             accentColor = prefs.accentColor,
             isNavbarBlurEnabled = prefs.isNavbarBlurEnabled,
+            blurProfile = prefs.blurProfile,
             isLockAppEnabled = prefs.isLockAppEnabled,
             isCheckUpdateOnStartEnabled = prefs.isCheckUpdateOnStartEnabled,
             isVideoMuted = prefs.isVideoMuted,
@@ -120,6 +122,7 @@ class MasterBackupManager(
             ds.setFontSizeStep(payload.fontSizeStep)
             ds.setAccentColor(payload.accentColor)
             ds.setNavbarBlurEnabled(payload.isNavbarBlurEnabled)
+            ds.setBlurProfile(payload.blurProfile)
             ds.setLockAppEnabled(payload.isLockAppEnabled)
             ds.setCheckUpdateOnStartEnabled(payload.isCheckUpdateOnStartEnabled)
             ds.setVideoMuted(payload.isVideoMuted)

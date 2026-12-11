@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.ixeken.drafto.core.R
-import com.ixeken.drafto.ui.theme.DraftoGlassMaterial
 import com.ixeken.drafto.ui.theme.DraftoShapePill
 import com.ixeken.drafto.ui.theme.DraftoSprings
 import com.ixeken.drafto.ui.theme.DraftoTheme
@@ -52,10 +51,8 @@ import com.ixeken.drafto.ui.theme.PoppinsFontFamily
 import com.ixeken.drafto.ui.theme.SelectionDockButtonSize
 import com.ixeken.drafto.ui.theme.SelectionDockHeight
 import com.ixeken.drafto.ui.theme.SelectionDockIconSize
-import com.ixeken.drafto.ui.theme.toHazeStyle
-import dev.chrisbanes.haze.HazeInput
+import com.ixeken.drafto.ui.theme.draftoGlass
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.hazeBlur
 
 /**
  * Modelo de datos inmutable que representa una acción ejecutable dentro de la cápsula flotante de selección.
@@ -113,7 +110,6 @@ fun DraftoSelectionFloatingDock(
         modifier = modifier
     ) {
         val dockShape = DraftoShapePill
-        val surfaceColor = if (isBlurEnabled && hazeState != null) DraftoTheme.colors.navBarSurfaceTranslucent else DraftoTheme.colors.navBarSurface
         val navShadow = DraftoTheme.colors.navBarShadow
 
         Box(
@@ -133,18 +129,14 @@ fun DraftoSelectionFloatingDock(
                         spotColor = navShadow,
                         ambientColor = navShadow
                     )
-                    .clip(dockShape)
-                    .then(
-                        if (isBlurEnabled && hazeState != null) {
-                            Modifier.hazeBlur(
-                                input = HazeInput.Sources(hazeState),
-                                style = DraftoGlassMaterial.UltraThin.toHazeStyle()
-                            )
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .background(surfaceColor),
+                    .draftoGlass(
+                        shape = dockShape,
+                        isBlurEnabled = isBlurEnabled,
+                        hazeState = hazeState,
+                        surfaceColor = DraftoTheme.colors.navBarSurfaceTranslucent,
+                        fallbackColor = DraftoTheme.colors.navBarSurface,
+                        useWindowBackdrop = true
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Row(

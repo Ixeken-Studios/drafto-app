@@ -38,6 +38,7 @@ class SettingsViewModel @Inject constructor(
             accentColor = prefs.accentColor,
             isNavbarBlurEnabled = prefs.isNavbarBlurEnabled,
             isGlobalBlurEnabled = prefs.isGlobalBlurEnabled,
+            blurProfile = prefs.blurProfile,
             isReduceMotionEnabled = prefs.isReduceMotionEnabled,
             isLockAppEnabled = prefs.isLockAppEnabled,
             isCheckUpdateOnStartEnabled = prefs.isCheckUpdateOnStartEnabled,
@@ -112,6 +113,15 @@ class SettingsViewModel @Inject constructor(
      */
     fun setGlobalBlurEnabled(enabled: Boolean) {
         setNavbarBlurEnabled(enabled)
+    }
+
+    /**
+     * Actualiza y persiste el perfil de calidad y rendimiento del blur.
+     */
+    fun setBlurProfile(profile: String) {
+        viewModelScope.launch {
+            settingsDataStore.setBlurProfile(profile)
+        }
     }
 
     /**

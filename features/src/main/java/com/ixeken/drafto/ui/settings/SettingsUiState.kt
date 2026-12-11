@@ -21,6 +21,7 @@ data class SettingsUiState(
     val accentColor: String = "monochrome",
     val isNavbarBlurEnabled: Boolean = false,
     val isGlobalBlurEnabled: Boolean = isNavbarBlurEnabled,
+    val blurProfile: String = "auto",
     val isReduceMotionEnabled: Boolean = false,
     val isLockAppEnabled: Boolean = false,
     val isCheckUpdateOnStartEnabled: Boolean = false,

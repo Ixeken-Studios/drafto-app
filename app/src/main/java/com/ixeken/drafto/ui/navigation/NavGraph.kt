@@ -97,15 +97,19 @@ import com.ixeken.drafto.ui.settings.SettingsScreen
 import com.ixeken.drafto.ui.settings.SettingsSheetType
 import com.ixeken.drafto.ui.settings.SettingsViewModel
 import com.ixeken.drafto.ui.settings.ThemeSelectionBottomSheet
+import com.ixeken.drafto.ui.theme.DraftoBlurProfile
 import com.ixeken.drafto.ui.theme.DraftoGlassMaterial
 import com.ixeken.drafto.ui.theme.DraftoSprings
 import com.ixeken.drafto.ui.theme.DraftoTheme
 import com.ixeken.drafto.ui.theme.DraftoTransitions
-import com.ixeken.drafto.ui.theme.LocalDraftoReducedMotion
-import com.ixeken.drafto.ui.theme.findActivity
 import com.ixeken.drafto.ui.theme.LocalDraftoBlurEnabled
+import com.ixeken.drafto.ui.theme.LocalDraftoBlurProfile
+import com.ixeken.drafto.ui.theme.LocalDraftoGlassMaterial
+import com.ixeken.drafto.ui.theme.LocalDraftoReducedMotion
 import com.ixeken.drafto.ui.theme.LocalFetchWebMetadataEnabled
 import com.ixeken.drafto.ui.theme.LocalHazeState
+import com.ixeken.drafto.ui.theme.findActivity
+import dev.chrisbanes.haze.LocalHazePerformanceMode
 import dev.chrisbanes.haze.rememberHazeState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -237,6 +241,28 @@ fun NavGraph(
         dest.hasRoute(NavRoutes.Settings::class)
     } ?: true
 
+    val blurProfile = remember(settingsState.blurProfile) {
+        DraftoBlurProfile.fromStorageKey(settingsState.blurProfile)
+    }
+    val isDeviceConstrained = remember(context, blurProfile) {
+        if (blurProfile == DraftoBlurProfile.Auto) {
+            DraftoBlurProfile.isDeviceConstrained(context)
+        } else {
+            false
+        }
+    }
+    val effectivePerformanceMode = remember(
+        blurProfile,
+        settingsState.isReduceMotionEnabled,
+        isDeviceConstrained
+    ) {
+        blurProfile.resolvePerformanceMode(
+            isReduceMotionEnabled = settingsState.isReduceMotionEnabled,
+            isLowPowerOrLowRam = isDeviceConstrained
+        )
+    }
+    val effectiveHazeState = if (settingsState.isGlobalBlurEnabled) hazeState else null
+
     DraftoTheme(
         theme = settingsState.theme,
         fontSizeStep = settingsState.fontSizeStep,
@@ -244,8 +270,11 @@ fun NavGraph(
         isReducedMotion = settingsState.isReduceMotionEnabled
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
-            LocalHazeState provides hazeState,
+            LocalHazeState provides effectiveHazeState,
             LocalDraftoBlurEnabled provides settingsState.isGlobalBlurEnabled,
+            LocalDraftoBlurProfile provides blurProfile,
+            LocalDraftoGlassMaterial provides DraftoGlassMaterial.UltraThin,
+            LocalHazePerformanceMode provides effectivePerformanceMode,
             LocalFetchWebMetadataEnabled provides settingsState.isFetchWebMetadataEnabled
         ) {
             Box(
@@ -401,6 +430,7 @@ fun NavGraph(
                                 onBack = { navController.popBackStack() },
                                 onOpenThemeSelection = { settingsViewModel.openBottomSheet(SettingsSheetType.THEME_SELECTION) },
                                 onToggleGlobalBlur = { settingsViewModel.setGlobalBlurEnabled(it) },
+                                onSelectBlurProfile = { settingsViewModel.setBlurProfile(it) },
                                 onToggleReduceMotion = { settingsViewModel.setReduceMotionEnabled(it) },
                                 onSelectAccentColor = { settingsViewModel.setAccentColor(it) },
                                 onChangeFontSizeStep = { settingsViewModel.setFontSizeStep(it) }
@@ -721,7 +751,7 @@ fun NavGraph(
                     onDeleteClick = {},
                     onBackClick = {},
                     isBlurEnabled = settingsState.isGlobalBlurEnabled,
-                    hazeState = hazeState,
+                    hazeState = effectiveHazeState,
                     glassMaterial = DraftoGlassMaterial.UltraThin
                 )
             }
@@ -917,7 +947,7 @@ fun NavGraph(
                 selectedCount = activeSelectedCount,
                 actions = activeSelectionActions,
                 onClearSelection = onClearActiveSelection,
-                hazeState = hazeState,
+                hazeState = effectiveHazeState,
                 isBlurEnabled = settingsState.isGlobalBlurEnabled,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

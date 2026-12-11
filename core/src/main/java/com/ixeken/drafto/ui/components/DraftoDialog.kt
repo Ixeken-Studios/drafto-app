@@ -62,9 +62,7 @@ import com.ixeken.drafto.ui.theme.PoppinsFontFamily
 import com.ixeken.drafto.ui.theme.DraftoTheme
 import com.ixeken.drafto.ui.theme.LocalDraftoBlurEnabled
 import com.ixeken.drafto.ui.theme.LocalHazeState
-import com.ixeken.drafto.ui.theme.toHazeStyle
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.hazeBlur
+import com.ixeken.drafto.ui.theme.draftoGlass
 import kotlinx.coroutines.delay
 
 import android.os.Build
@@ -101,11 +99,7 @@ fun DraftoDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val hazeState = LocalHazeState.current
-    val surfaceColor = if (isBlurEnabled && hazeState != null) {
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
-    } else {
-        DraftoTheme.colors.cardSurface
-    }
+    val translucentSurfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f)
     val isDark = DraftoTheme.colors.isDark
 
     val view = LocalView.current
@@ -148,18 +142,14 @@ fun DraftoDialog(
                 .fillMaxWidth(0.90f)
                 .widthIn(max = 400.dp)
                 .padding(vertical = 16.dp)
-                .clip(DraftoShapeDialog)
-                .then(
-                    if (isBlurEnabled && hazeState != null) {
-                        Modifier.hazeBlur(
-                            input = HazeInput.Sources(hazeState),
-                            style = DraftoGlassMaterial.UltraThin.toHazeStyle()
-                        )
-                    } else {
-                        Modifier
-                    }
+                .draftoGlass(
+                    shape = DraftoShapeDialog,
+                    isBlurEnabled = isBlurEnabled,
+                    hazeState = hazeState,
+                    surfaceColor = translucentSurfaceColor,
+                    fallbackColor = DraftoTheme.colors.cardSurface,
+                    useWindowBackdrop = false
                 )
-                .background(surfaceColor)
         ) {
             Column(
                 modifier = Modifier

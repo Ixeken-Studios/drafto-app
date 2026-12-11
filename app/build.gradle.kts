@@ -102,7 +102,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime.ktx)
 
-    // Haze 2.0 (Blur & Frosted Glass)
+    // Haze 2.2 (Blur & Frosted Glass)
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.haze.blur.materials)
